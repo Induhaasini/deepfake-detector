@@ -1,0 +1,57 @@
+﻿
+{% extends "base.html" %}
+{% block heading %}
+  About
+{% endblock %}
+{% block content %}
+  <div class="welcome">
+    <div>
+      <span class="eyebrow">
+        ABOUT THIS APPLICATION
+      </span>
+      <h2>
+        AI-generated image screening
+      </h2>
+      <p>
+        A private workspace for reviewing an image classifier’s output.
+      </p>
+    </div>
+  </div>
+  <div class="about-grid">
+    <section class="panel">
+      <h3>
+        Detector
+      </h3>
+      <p>
+        This application uses Imager-1-Pro, a two-class ConvNeXt-Base model that screens for AI-generated imagery. The displayed AI score is the model’s softmax output for its AI class, with the checkpoint’s 0.64 decision threshold.
+      </p>
+      <p>
+        It does not identify the generator, establish image provenance, or reliably detect all kinds of image manipulation including face swaps. Scores are not calibrated guarantees. Upload JPG/JPEG, PNG or WEBP images up to 7 MB and 25,000,000 pixels. The original remains unchanged; inference applies EXIF orientation, RGB conversion, resize-short-edge-to-256, center crop to 224 ? 224, and checkpoint-configured ImageNet normalization.
+      </p>
+    </section>
+    <section class="panel">
+      <h3>
+        Grad-CAM
+      </h3>
+      <p>
+        Grad-CAM visualizes spatial features contributing to the selected output class. It can help inspect model behavior, but does not prove why an image was created or that a region was edited.
+      </p>
+    </section>
+    <section class="panel">
+      <h3>
+        Privacy
+      </h3>
+      <p>
+        Registration and login protect the application. Each analysis and its uploaded image, heatmap, overlay, and PDF are scoped to its owner.
+      </p>
+    </section>
+    <section class="panel">
+      <h3>
+        Use with care
+      </h3>
+      <p>
+        Preserve original files and seek independent corroboration before drawing conclusions. Image transformations, compression, and unfamiliar image domains may affect model outputs.
+      </p>
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,1 @@
+/deepfake-detector/model/imager_1_pro_cache/models--Imagers--imager-1-pro/snapshots/7da4f313afc5cb691feb41a31156a7477ffa5781/pytorch_model.bin filter=lfs diff=lfs merge=lfs -text

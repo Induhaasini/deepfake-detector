@@ -1,0 +1,85 @@
+﻿
+{% extends "base.html" %}
+{% block heading %}
+  New analysis
+{% endblock %}
+{% block content %}
+  <div class="welcome">
+    <div>
+      <span class="eyebrow">
+        PRIVATE SCREENING
+      </span>
+      <h2>
+        Upload an image
+      </h2>
+      <p>
+        Imager-1-Pro screens for signs associated with AI-generated imagery.
+      </p>
+    </div>
+  </div>
+  {% if not model_ready %}
+    <div class="notice warning">
+      <b>
+        Detector unavailable
+      </b>
+      <p>
+        {{ model_error or 'Check the local model checkpoint and application configuration.' }} The application will not substitute another detector.
+      </p>
+    </div>
+  {% endif %}
+  <form class="upload-panel" method="post" enctype="multipart/form-data" id="upload-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="dropzone" id="dropzone">
+      <input type="file" name="image" id="image-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>
+      <span class="upload-icon">
+        ↑
+      </span>
+      <b>
+        Drag and drop an image
+      </b>
+      <span>
+        or
+        <u>
+          browse files
+        </u>
+      </span>
+      <small>
+        JPG · JPEG · PNG · WEBP · MAX 7 MB
+      </small>
+    </label>
+    <div class="flash error" id="upload-error" role="alert" hidden>
+    </div>
+    <div class="preview" id="preview" hidden>
+      <img id="preview-image" alt="Selected image preview">
+      <div>
+        <b id="file-name">
+        </b>
+        <small id="file-meta">
+        </small>
+      </div>
+      <button type="button" class="btn subtle" id="clear-file">
+        Remove
+      </button>
+    </div>
+    <div class="progress-banner" id="analysis-progress" hidden aria-live="polite">
+      <span class="spinner">
+      </span>
+      <div>
+        <b>
+          Running Imager-1-Pro and Grad-CAM…
+        </b>
+        <small>
+          Preparing your private result.
+        </small>
+      </div>
+    </div>
+    <div class="upload-footer">
+      <p>
+        Maximum 7 MB (7,340,032 bytes). Images may use any aspect ratio up to 25,000,000 pixels. The original is preserved; model preprocessing uses a working copy. A result is not proof of authenticity.
+      </p>
+      <button class="btn primary" type="submit" id="submit-btn" {{ 'disabled data-model-offline=1' if not model_ready else '' }}>
+        Run analysis →
+      </button>
+    </div>
+  </form>
+{% endblock %}

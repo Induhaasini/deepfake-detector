@@ -1,0 +1,42 @@
+﻿
+{% extends "base.html" %}
+{% block heading %}
+  Create account
+{% endblock %}
+{% block content %}
+  <section class="auth-card panel">
+    <span class="eyebrow">
+      PRIVATE WORKSPACE
+    </span>
+    <h2>
+      Create your account
+    </h2>
+    <form method="post" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>
+        Username
+        <input name="username" autocomplete="username" minlength="3" maxlength="40" pattern="[A-Za-z0-9_.-]+" required>
+      </label>
+      <label>
+        Email
+        <input type="email" name="email" autocomplete="email" maxlength="254" required>
+      </label>
+      <label>
+        Password
+        <small>
+          (at least 12 characters)
+        </small>
+        <input type="password" name="password" autocomplete="new-password" minlength="12" required>
+      </label>
+      <button class="btn primary" type="submit">
+        Create account
+      </button>
+    </form>
+    <p>
+      Already registered?
+      <a href="{{ url_for('login') }}">
+        Sign in
+      </a>
+    </p>
+  </section>
+{% endblock %}

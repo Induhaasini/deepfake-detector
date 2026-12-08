@@ -1,0 +1,80 @@
+﻿
+{% extends "base.html" %}
+{% block heading %}
+  Reports
+{% endblock %}
+{% block content %}
+  <div class="welcome">
+    <div>
+      <span class="eyebrow">
+        PRIVATE DOCUMENTS
+      </span>
+      <h2>
+        Your analysis reports
+      </h2>
+      <p>
+        Download PDF reports created from your screenings.
+      </p>
+    </div>
+  </div>
+  <section class="panel">
+    {% if rows %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>
+                REPORT
+              </th>
+              <th>
+                IMAGE
+              </th>
+              <th>
+                RESULT
+              </th>
+              <th>
+                CREATED
+              </th>
+              <th>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+              <tr>
+                <td>
+                  {{ r.report_id }}
+                </td>
+                <td>
+                  {{ r.filename }}
+                </td>
+                <td>
+                  <span class="tag {{ r.prediction|lower }}">
+                    {{ r.prediction|display_prediction }}
+                  </span>
+                </td>
+                <td>
+                  {{ r.timestamp|display_datetime }}
+                </td>
+                <td>
+                  <a class="text-link" href="{{ url_for('download_report',report_id=r.report_id) }}">
+                    Download PDF
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <b>
+          No reports yet
+        </b>
+        <p>
+          Complete an image screening to create a report.
+        </p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,203 @@
+﻿
+{% extends "base.html" %}
+{% block heading %}
+  Dashboard
+{% endblock %}
+{% block content %}
+  <div class="welcome">
+    <div>
+      <span class="eyebrow">
+        YOUR WORKSPACE
+      </span>
+      <h2>
+        Image analysis at a glance
+      </h2>
+      <p>
+        Review your screening activity or start a new analysis.
+      </p>
+    </div>
+    <a class="btn primary" href="{{ url_for('analyze') }}">
+      ＋ New analysis
+    </a>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>
+        Your analyses
+      </span>
+      <strong>
+        {{ stats.total }}
+      </strong>
+    </div>
+    <div class="stat-card">
+      <span>
+        Classified as real
+      </span>
+      <strong class="green-text">
+        {{ stats.real }}
+      </strong>
+    </div>
+    <div class="stat-card">
+      <span>
+        AI score above threshold
+      </span>
+      <strong class="purple-text">
+        {{ stats.fake }}
+      </strong>
+    </div>
+    <div class="stat-card">
+      <span>
+        Detector
+      </span>
+      <strong class="stat-word">
+        Imager-1-Pro
+      </strong>
+      <small>
+        {{ 'Ready' if model_ready else 'Unavailable' }}
+      </small>
+    </div>
+  </div>
+  {% if not model_ready %}
+    <div class="notice warning">
+      <b>
+        Analysis unavailable
+      </b>
+      <p>
+        {{ model_error or 'The configured local model checkpoint could not be loaded.' }} No substitute detector will be used.
+      </p>
+    </div>
+  {% endif %}
+  <div class="panel-grid">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>
+            Recent analyses
+          </h3>
+          <p>
+            Visible only to your account
+          </p>
+        </div>
+        <a href="{{ url_for('history') }}" class="text-link">
+          All history →
+        </a>
+      </div>
+      {% if recent %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>
+                  REPORT
+                </th>
+                <th>
+                  IMAGE
+                </th>
+                <th>
+                  RESULT
+                </th>
+                <th>
+                  DATE
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in recent %}
+                <tr>
+                  <td>
+                    <a href="{{ url_for('result',report_id=r.report_id) }}">
+                      {{ r.report_id }}
+                    </a>
+                  </td>
+                  <td>
+                    {{ r.filename }}
+                  </td>
+                  <td>
+                    <span class="tag {{ r.prediction|lower }}">
+                      {{ r.prediction|display_prediction }}
+                    </span>
+                  </td>
+                  <td>
+                    {{ r.timestamp|display_datetime }}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty">
+          <b>
+            No analyses yet
+          </b>
+          <p>
+            Your completed screenings will appear here.
+          </p>
+          <a class="btn secondary" href="{{ url_for('analyze') }}">
+            Analyse an image
+          </a>
+        </div>
+      {% endif %}
+    </section>
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>
+            Model details
+          </h3>
+          <p>
+            Single detector configuration
+          </p>
+        </div>
+        <span class="tag neutral">
+          AI IMAGE SCREENING
+        </span>
+      </div>
+      <div class="profile-list">
+        <div>
+          <span>
+            Model
+          </span>
+          <b>
+            Imager-1-Pro
+          </b>
+        </div>
+        <div>
+          <span>
+            Architecture
+          </span>
+          <b>
+            ConvNeXt-Base
+          </b>
+        </div>
+        <div>
+          <span>
+            Input
+          </span>
+          <b>
+            224 × 224 RGB
+          </b>
+        </div>
+        <div>
+          <span>
+            AI decision threshold
+          </span>
+          <b>
+            0.64
+          </b>
+        </div>
+        <div>
+          <span>
+            Explanation
+          </span>
+          <b>
+            Grad-CAM
+          </b>
+        </div>
+      </div>
+      <p class="disclaimer">
+        Designed to screen for AI-generated imagery. It does not establish provenance or detect every kind of image manipulation.
+      </p>
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,139 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>
+      {{ app_title }}
+    </title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href="{{ url_for('dashboard') if current_user else url_for('about') }}">
+          <span class="brand-mark">
+            ?
+          </span>
+          <span>
+            <b>
+              {{ app_title }}
+            </b>
+            <small>
+              IMAGE SCREENING
+            </small>
+          </span>
+        </a>
+        {% if current_user %}
+          <nav aria-label="Main navigation">
+            <span class="nav-label">
+              WORKSPACE
+            </span>
+            <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint=='dashboard' else '' }}">
+              Dashboard
+            </a>
+            <a href="{{ url_for('analyze') }}" class="{{ 'active' if request.endpoint=='analyze' else '' }}">
+              New analysis
+            </a>
+            <a href="{{ url_for('history') }}" class="{{ 'active' if request.endpoint=='history' else '' }}">
+              History
+            </a>
+            <a href="{{ url_for('about') }}" class="{{ 'active' if request.endpoint=='about' else '' }}">
+              About
+            </a>
+          </nav>
+          <div class="sidebar-bottom">
+            <i class="status-dot {{ 'good' if model_ready else 'bad' }}">
+            </i>
+            <span>
+              <b>
+                {{ 'Imager ready' if model_ready else 'Detector unavailable' }}
+              </b>
+              <small>
+                {{ current_user.username }}
+              </small>
+            </span>
+          </div>
+        {% else %}
+          <nav>
+            <a href="{{ url_for('about') }}">
+              About
+            </a>
+            <a href="{{ url_for('login') }}">
+              Sign in
+            </a>
+            <a href="{{ url_for('register') }}">
+              Create account
+            </a>
+          </nav>
+        {% endif %}
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <span class="eyebrow">
+              IMAGER-1-PRO · AI-GENERATED IMAGE SCREENING
+            </span>
+            <h1>
+              {% block heading %}
+                Dashboard
+              {% endblock %}
+            </h1>
+          </div>
+          <div class="top-actions">
+            {% if current_user %}
+              <span class="pill">
+                {{ current_user.email }}
+              </span>
+              <form method="post" action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn subtle" type="submit">
+                  Sign out
+                </button>
+              </form>
+            {% else %}
+              <a class="btn subtle" href="{{ url_for('login') }}">
+                Sign in
+              </a>
+            {% endif %}
+          </div>
+        </header>
+        <section class="content">
+          {% with messages=get_flashed_messages(with_categories=true) %}
+            {% for category,message in messages %}
+              <div class="flash {{ category }}" role="alert">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endwith %}
+          {% block content %}
+          {% endblock %}
+        </section>
+        <footer>
+          PRIVATE IMAGE SCREENING
+          <span>
+            ·
+          </span>
+          {{ current_year }}
+          <span class="footer-right">
+            A MODEL SCORE IS NOT PROOF OF IMAGE ORIGIN
+          </span>
+        </footer>
+      </main>
+    </div>
+    <div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog" aria-label="Image preview">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close preview">
+        ×
+      </button>
+      <figure>
+        <img id="lightbox-img" alt="">
+        <figcaption id="lightbox-caption">
+        </figcaption>
+      </figure>
+    </div>
+    <script src="{{ url_for('static', filename='js/app.js') }}">
+    </script>
+  </body>
+</html>

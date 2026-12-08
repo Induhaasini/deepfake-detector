@@ -1,0 +1,35 @@
+﻿
+{% extends "base.html" %}
+{% block heading %}
+  Sign in
+{% endblock %}
+{% block content %}
+  <section class="auth-card panel">
+    <span class="eyebrow">
+      WELCOME BACK
+    </span>
+    <h2>
+      Sign in to your workspace
+    </h2>
+    <form method="post" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>
+        Email
+        <input type="email" name="email" autocomplete="email" maxlength="254" required>
+      </label>
+      <label>
+        Password
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button class="btn primary" type="submit">
+        Sign in
+      </button>
+    </form>
+    <p>
+      New here?
+      <a href="{{ url_for('register') }}">
+        Create an account
+      </a>
+    </p>
+  </section>
+{% endblock %}

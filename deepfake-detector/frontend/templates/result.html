@@ -1,0 +1,147 @@
+﻿
+{% extends "base.html" %}
+{% block heading %}
+  Analysis result
+{% endblock %}
+{% block content %}
+  <div class="result-banner {{ item.prediction|lower }}">
+    <div>
+      <span class="eyebrow">
+        IMAGER-1-PRO RESULT · {{ item.report_id }}
+      </span>
+      <h2>
+        {{ item.prediction|display_prediction }}
+      </h2>
+      <p>
+        {{ 'AI score meets or exceeds the model threshold.' if item.prediction=='FAKE' else 'AI score is below the model threshold.' }} This is a screening result.
+      </p>
+    </div>
+    <a class="btn secondary" href="{{ url_for('download_report',report_id=item.report_id) }}">
+      Download report
+    </a>
+  </div>
+  <div class="score-grid">
+    <div class="score-card">
+      <span>
+        AI score
+      </span>
+      <strong>
+        {{ '%.2f'|format(item.fake_score*100) }}%
+      </strong>
+      <div class="meter">
+        <i style="width:{{ item.fake_score*100 }}%">
+        </i>
+      </div>
+    </div>
+    <div class="score-card">
+      <span>
+        Real score
+      </span>
+      <strong>
+        {{ '%.2f'|format(item.real_score*100) }}%
+      </strong>
+      <div class="meter green-meter">
+        <i style="width:{{ item.real_score*100 }}%">
+        </i>
+      </div>
+    </div>
+    <div class="score-card">
+      <span>
+        Decision threshold
+      </span>
+      <strong>
+        {{ '%.0f'|format(item.threshold*100) }}%
+      </strong>
+      <small>
+        {{ item.architecture }} · {{ item.device }}
+      </small>
+    </div>
+  </div>
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h3>
+          Grad-CAM visualization
+        </h3>
+        <p>
+          Highlights spatial features contributing to the selected class score.
+        </p>
+      </div>
+      <span class="tag neutral">
+        {{ item.explanation_target or item.metadata.get('explanation_target','Selected class') }}
+      </span>
+    </div>
+    <div class="visual-grid">
+      <div>
+        <img src="{{ url_for('artifact',report_id=item.report_id,kind='original') }}" alt="Original uploaded image">
+        <b>
+          Original image
+        </b>
+      </div>
+      <div>
+        <img src="{{ url_for('artifact',report_id=item.report_id,kind='heatmap') }}" alt="Grad-CAM heatmap">
+        <b>
+          Grad-CAM heatmap
+        </b>
+      </div>
+      <div>
+        <img src="{{ url_for('artifact',report_id=item.report_id,kind='overlay') }}" alt="Grad-CAM overlay">
+        <b>
+          Grad-CAM overlay
+        </b>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Warm regions indicate stronger contribution to this model output. The visualization is an explanation aid, not evidence of manipulation.
+    </p>
+  </section>
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h3>
+          Image details
+        </h3>
+        <p>
+          {{ item.filename }} · {{ item.timestamp|display_datetime }}
+        </p>
+      </div>
+    </div>
+    <div class="profile-list">
+      <div>
+        <span>
+          Dimensions
+        </span>
+        <b>
+          {{ item.metadata.get('dimensions','Unknown') }}
+        </b>
+      </div>
+      <div>
+        <span>
+          Format
+        </span>
+        <b>
+          {{ item.metadata.get('format','Unknown') }}
+        </b>
+      </div>
+      <div>
+        <span>
+          File size
+        </span>
+        <b>
+          {{ item.metadata.get('file_size_human','Unknown') }}
+        </b>
+      </div>
+      <div>
+        <span>
+          Capture time (camera timezone unknown)
+        </span>
+        <b>
+          {{ item.metadata.get('exif_datetime')|display_exif_datetime }}
+        </b>
+      </div>
+    </div>
+    <p class="disclaimer">
+      {{ item.metadata.get('metadata_note','') }} The model is intended for AI-generated image screening; it does not identify an image’s creator or reliably detect all edits and face swaps.
+    </p>
+  </section>
+{% endblock %}

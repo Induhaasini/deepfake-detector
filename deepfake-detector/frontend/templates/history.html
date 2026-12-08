@@ -1,0 +1,115 @@
+﻿
+{% extends "base.html" %}
+{% block heading %}
+  Analysis history
+{% endblock %}
+{% block content %}
+  <div class="welcome">
+    <div>
+      <span class="eyebrow">
+        PRIVATE ARCHIVE
+      </span>
+      <h2>
+        Your previous analyses
+      </h2>
+      <p>
+        Only records owned by your account are shown.
+      </p>
+    </div>
+    <a class="btn primary" href="{{ url_for('analyze') }}">
+      ＋ New analysis
+    </a>
+  </div>
+  <form class="filterbar">
+    <input name="q" value="{{ q }}" placeholder="Search filename or report ID">
+    <select name="label">
+      <option value="">
+        All results
+      </option>
+      <option value="REAL" {{ 'selected' if label=='REAL' else '' }}>
+        REAL
+      </option>
+      <option value="FAKE" {{ 'selected' if label=='FAKE' else '' }}>
+        AI-generated
+      </option>
+    </select>
+    <button class="btn secondary">
+      Filter
+    </button>
+  </form>
+  <section class="panel">
+    {% if rows %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>
+                REPORT
+              </th>
+              <th>
+                IMAGE
+              </th>
+              <th>
+                RESULT
+              </th>
+              <th>
+                AI SCORE
+              </th>
+              <th>
+                DATE
+              </th>
+              <th>
+                ACTIONS
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+              <tr>
+                <td>
+                  <a href="{{ url_for('result',report_id=r.report_id) }}">
+                    {{ r.report_id }}
+                  </a>
+                </td>
+                <td>
+                  {{ r.filename }}
+                </td>
+                <td>
+                  <span class="tag {{ r.prediction|lower }}">
+                    {{ r.prediction|display_prediction }}
+                  </span>
+                </td>
+                <td>
+                  {{ '%.2f'|format(r.fake_score*100) }}%
+                </td>
+                <td>
+                  {{ r.timestamp|display_datetime }}
+                </td>
+                <td class="actions">
+                  <a href="{{ url_for('download_report',report_id=r.report_id) }}">
+                    PDF
+                  </a>
+                  <form method="post" action="{{ url_for('delete_history',report_id=r.report_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="link-danger">
+                      Delete
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <b>
+          No matching records
+        </b>
+        <p>
+          Completed analyses will appear in your private history.
+        </p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
